@@ -1,90 +1,226 @@
 # Automated Business Reporting System
 
-A local, self-service business intelligence and reporting application that turns CSV or Excel sales data into interactive dashboards, evidence-grounded executive insights, PDF/Excel reports and scheduled reporting jobs.
+**AI-powered business intelligence, executive reporting and self-service scheduling.**
 
-## Features
-- Data validation, reusable column mapping and segment filters.
-- Revenue, profit, margin, distinct orders, units and equal-length prior-period comparisons.
-- Monthly trends, regional/category/product/channel analysis, rankings and Z-score screening.
-- Local Ollama model selects verified fact IDs and approved action IDs; deterministic fallback works without AI.
-- PDF executive reports and formatted multi-sheet Excel workbooks.
-- In-app configuration, Windows Task Scheduler registration, task management, logs and report history.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white) ![Ollama](https://img.shields.io/badge/Ollama-Local_AI-222222) ![Pandas](https://img.shields.io/badge/Pandas-Analytics-150458?logo=pandas) ![Windows](https://img.shields.io/badge/Windows-Task_Scheduler-0078D4) ![Reports](https://img.shields.io/badge/Reports-PDF%20%26%20Excel-16803C)
 
-## Architecture
+## Overview
+
+A local business intelligence application that converts CSV and Excel sales data into interactive dashboards, evidence-grounded executive insights and management-ready reports. Users can configure recurring reporting jobs through a self-service interface without manually editing JSON or configuring every Windows task setting.
+
+## Business problem
+
+Recurring manual reporting consumes analyst time and can introduce inconsistent calculations. This project separates deterministic analytics from AI-assisted interpretation and automates report generation using reusable configuration.
+
+## Key features
+
+- **Data preparation:** CSV/XLSX ingestion, column mapping, validation and data quality metrics.
+- **Business analytics:** revenue, cost, profit, margin, distinct orders, units, average order value, period comparisons and segment rankings.
+- **Visual analytics:** monthly trends, region, category, product and channel performance, and Z-score anomaly screening.
+- **Reliable AI insights:** local Ollama model selects verified fact IDs and approved action IDs; deterministic fallback supports offline operation.
+- **Professional exports:** PDF executive reports and formatted multi-sheet Excel workbooks.
+- **Automation:** daily, weekly, monthly and custom reporting, persistent configuration, task registration, status monitoring and report history.
+
+## Application screenshots
+
+### Executive dashboard
+![Executive dashboard](screenshots/01_dashboard.png)
+
+### Business analytics
+![Business analytics](screenshots/02_business_analytics.png)
+
+### Anomaly screening
+![Anomaly screening](screenshots/03_anomaly_detection.png)
+
+### AI executive insights
+![AI executive insights](screenshots/04_ai_insights.png)
+
+### PDF report
+![PDF report](screenshots/05_pdf_report.png)
+
+### Excel report
+![Excel report](screenshots/06_excel_report.png)
+
+### Automation and scheduling manager
+![Scheduling manager](screenshots/07_scheduling_manager.png)
+
+### Windows Task Scheduler
+![Windows Task Scheduler](screenshots/08_task_scheduler.png)
+
+### Execution history
+![Execution history](screenshots/09_execution_history.png)
+
+## System architecture
+
 ```mermaid
 flowchart TD
- A[CSV / Excel] --> B[Validation and mapping]
- B --> C[KPI and analytics engines]
- C --> D[Verified business facts]
- D --> E[Ollama fact selection]
- E --> F[Validate IDs]
- F --> G[Shared report payload]
- D --> H[Rule-based fallback]
- H --> G
- F -->|Invalid response| H
- C --> I[Streamlit dashboard]
- G --> J[PDF and Excel]
- K[Scheduling workspace] --> L[JSON configuration]
- L --> M[Windows Task Scheduler]
- M --> N[Headless Python runner]
- N --> A
- J --> O[Saved reports and logs]
+    UI[Streamlit Dashboard] --> SRC[CSV or Excel Source]
+    UI --> CFG[Saved JSON Configuration]
+    CFG --> REG[PowerShell Registration]
+    REG --> TASK[Windows Task Scheduler]
+    TASK --> RUN[Headless Python Runner]
+    CFG --> RUN
+    RUN --> SRC
+    SRC --> VAL[Data Validation and Mapping]
+    VAL --> KPI[KPI and Analytics Engines]
+    KPI --> DASH[Interactive Visualizations]
+    KPI --> FACT[Verified Business Facts]
+    FACT --> AI[Local Ollama Model]
+    AI --> CHECK{Valid Fact and Action IDs?}
+    CHECK -->|Yes| PAY[Shared Report Payload]
+    CHECK -->|No| FALL[Deterministic Fallback]
+    FACT -->|AI Disabled| FALL
+    FALL --> PAY
+    PAY --> PDF[PDF Report]
+    PAY --> XLS[Excel Workbook]
+    RUN --> LOG[Execution Logs]
 ```
 
-## Setup (Windows PowerShell)
-Python 3.10+ recommended. From the project directory:
+## Technology stack
+
+| Layer | Tools |
+|---|---|
+| Data processing | Python, Pandas, NumPy |
+| Application | Streamlit |
+| Visualization | Plotly, Matplotlib |
+| Local generative AI | Ollama, Qwen |
+| Reporting | ReportLab, OpenPyXL |
+| Configuration | JSON |
+| Automation | PowerShell, Windows Task Scheduler |
+| Testing | Python unittest |
+
+## Project structure
+
+```text
+Automated-Business-Reporting-System/
+├── app.py
+├── run_reports.py
+├── run_reports.bat
+├── setup_schedule.ps1
+├── requirements.txt
+├── Modelfile
+├── README.md
+├── TESTING_REPORT.md
+├── .gitignore
+├── config/
+│   └── reporting.json
+├── data/
+│   └── sample/
+│       └── business_sales.csv
+├── modules/
+│   ├── data_processor.py
+│   ├── kpi_engine.py
+│   ├── analytics.py
+│   ├── ai_insights.py
+│   ├── report_data.py
+│   ├── pdf_report.py
+│   ├── excel_report.py
+│   └── scheduler_ui.py
+├── tests/
+└── screenshots/
+```
+
+The structure shows the intended sample dataset location. Runtime reports and logs are generated locally.
+
+## Installation (Windows PowerShell)
+
+Python 3.10+ is recommended.
+
 ```powershell
+git clone https://github.com/thepranaygaur/Automated-Business-Reporting-System.git
+cd Automated-Business-Reporting-System
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-streamlit run app.py
 ```
-For optional AI insights, install and start Ollama, then run:
+
+### Optional local AI setup
+
+Install and start [Ollama](https://ollama.com/), then run:
+
 ```powershell
 ollama pull qwen3.5:4b
 ollama create reporting-assistant -f Modelfile
 ```
 
-## Usage
-Open Business Dashboard to upload a dataset or use the bundled synthetic sample. Map OrderID, OrderDate, Revenue, Cost and Quantity; optional dimensions are Region, Category, Product and Channel. Select dates and filters, generate insights if desired, and prepare PDF/Excel exports.
+The reporting engine also works with AI disabled.
 
-For recurring reports, open Automation & Scheduling, enter a persistent local dataset path, choose dates/frequency, execution time and export options, then save configuration. Register or update the Windows task from the project folder:
+### Launch the application
+
+```powershell
+streamlit run app.py
+```
+
+## Usage
+
+Open **Business Dashboard**, select a CSV or Excel dataset, map columns, choose a reporting period and apply filters. Review KPIs, charts and executive insights before exporting PDF or Excel reports.
+
+| Required columns | Optional dimensions |
+|---|---|
+| OrderID, OrderDate, Revenue, Cost, Quantity | Region, Category, Product, Channel |
+
+Column mapping supports datasets with different header names. Profit is calculated as revenue minus cost. Input amounts are assumed to be INR.
+
+## Automated reporting workflow
+
+1. Open **Automation & Scheduling**.
+2. Select a persistent local dataset and configure column mapping and filters.
+3. Choose reporting frequency, execution time and export preferences.
+4. Save configuration to update `config/reporting.json`.
+5. Review the registration script and run the following command from the project directory:
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\setup_schedule.ps1"
 ```
-Review the script before executing. The task runs as the current interactive Windows user; the computer must be available and the user logged in. Streamlit need not be open. Saving configuration does not register or update the trigger until the command runs. Use one active schedule; registration replaces the named task.
 
-## Headless reporting and tests
+6. Check task status and next execution time in the application.
+
+Saving configuration alone does not register or update the Windows trigger. Run the registration command again after changing schedule settings. The task uses the current interactive Windows user; the computer must be available and the user logged in. Streamlit does not need to remain open.
+
+### Headless reporting
+
 ```powershell
 python run_reports.py
 python run_reports.py --frequency daily --as-of 2025-12-15
 python run_reports.py --frequency weekly --as-of 2025-12-15
 python run_reports.py --frequency monthly --as-of 2026-01-01
+```
+
+Reports are written to `reports/pdf/` and `reports/excel/`. Execution history is stored in `logs/reporting.log`.
+
+## Sample business results
+
+The synthetic sales dataset covers 2025. These are historical test benchmarks, not real company results.
+
+| Reporting period | Records | Revenue (INR) |
+|---|---:|---:|
+| Full year 2025 | 2,400 | 8,014,882.50 |
+| December 2025 | 197 | 701,900.00 |
+| 8–14 December 2025 | 52 | 166,335.00 |
+| 14 December 2025 | 10 | 43,060.00 |
+
+For these benchmarks, place the original sample at `data/sample/business_sales.csv`. Current-date automation requires fresh data; custom mode can repeat a fixed historical period.
+
+## Testing and reliability
+
+```powershell
 python -m unittest discover -s tests -v
 ```
-The sample covers 2025, so current-date reporting requires fresh input. Custom mode repeats fixed dates. Reports are saved under `reports/pdf` and `reports/excel`; execution history is in `logs/reporting.log`.
 
-## Sample results
-| Period | Rows | Revenue (INR) |
-|---|---:|---:|
-| 2025 | 2400 | 8,014,882.50 |
-| December 2025 | 197 | 701,900 |
-| 8–14 December 2025 | 52 | 166,335 |
-| 14 December 2025 | 10 | 43,060 |
-
-See [testing report](TESTING_REPORT.md) for verification scope.
-
-## Screenshots
-Add your own screenshots to `screenshots/` (dashboard, analytics, insights, exports, scheduling, registered task and execution history). No screenshots are bundled in this release.
+Validation covers KPI calculations, reporting periods, export generation and missing-data handling. See [TESTING_REPORT.md](TESTING_REPORT.md) for test results and verification scope. Windows scheduling and live AI behavior depend on the local environment.
 
 ## Limitations
-- Local file ingestion, not live database ingestion; INR reporting assumes input amounts are INR.
-- Duplicate rows are flagged rather than automatically removed. Data quality counts refer to the source before filters.
-- Prior-period comparison uses equal-length days; weekly reporting uses Monday–Sunday.
-- Z-score screening requires at least six observed complete calendar months with variation; it is not a seasonality model or proof of fraud.
-- AI prioritizes supplied facts and approved recommendations, not unrestricted causal analysis.
-- Single interactive-user Windows task; repeated runs create new files, not idempotent outputs. No retention policy or email delivery.
-- Dependencies are unpinned; live UI and Windows tests depend on the local environment.
 
-## Technology
-Python, Pandas, NumPy, Streamlit, Plotly, Matplotlib, Ollama, ReportLab, OpenPyXL, JSON, PowerShell and Windows Task Scheduler.
+- Local file ingestion rather than live database connectivity.
+- Duplicate rows are flagged, not automatically removed; source quality counts precede filtering.
+- Prior-period comparisons use equal-length days; weeks run Monday–Sunday.
+- Z-score screening requires at least six observed complete months with variation and does not establish causality or fraud.
+- AI prioritizes verified facts and approved recommendations rather than independently calculating metrics.
+- One active interactive-user Windows task; repeated runs generate new files. No retention policy or email delivery.
+- Dependencies are unpinned.
+
+## Author
+
+**Pranay Gaur** — [GitHub profile](https://github.com/thepranaygaur)
+
+Portfolio project demonstrating data analytics, business intelligence, local generative AI and reporting automation.
