@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+data/input/
+reports/
+logs/
+
+# Keep local configuration private; copy example before running
+config/reporting.local.json

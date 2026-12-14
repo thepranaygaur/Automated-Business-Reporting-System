@@ -1,0 +1,5 @@
+FROM qwen3.5:4b
+PARAMETER num_ctx 4096
+PARAMETER num_predict 400
+PARAMETER temperature 0.1
+SYSTEM Interpret only supplied verified business facts. Do not invent numbers or causes. Distinguish observations from recommendations.
